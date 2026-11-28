@@ -22,6 +22,7 @@ Every command that reads a config accepts `-c/--config PATH` and `--env-file PAT
 |---|---|
 | `--report PATH` | Write the JSON report (directories are created) |
 | `--junit PATH` | Write a JUnit XML report |
+| `--markdown PATH` | Write a Markdown summary (the same table as the GitHub job summary); handy for PR comments |
 | `--format text\|json` | `json` prints the full JSON report to stdout instead of the summary (GitHub annotations are then omitted) |
 | `--only NAME` | Run only this check. Repeatable, or comma separated: `--only a,b` |
 | `--skip NAME` | Leave this check out. Repeatable |
