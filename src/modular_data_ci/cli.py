@@ -9,10 +9,13 @@ Exit codes: 0 all required checks passed, 1 a required check failed or errored,
 from __future__ import annotations
 
 import argparse
+import difflib
 import os
 import sys
 from collections.abc import Sequence
 from pathlib import Path
+
+import yaml
 
 from modular_data_ci import __version__
 from modular_data_ci.config import Config, load_config, plan_checks
@@ -114,6 +117,10 @@ def build_parser() -> argparse.ArgumentParser:
     listing = commands.add_parser("list", help="list the configured checks")
     _add_config_argument(listing)
 
+    show = commands.add_parser("show", help="print one check with its validated settings")
+    _add_config_argument(show)
+    show.add_argument("name", help="check name")
+
     init = commands.add_parser("init", help="write a starter configuration file")
     init.add_argument("path", nargs="?", type=Path, default=Path(DEFAULT_CONFIG_NAMES[0]))
     init.add_argument("--connection", choices=["duckdb", "sqlalchemy"], default="duckdb")
@@ -153,6 +160,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "list": _list,
         "modules": _modules,
         "init": _init,
+        "show": _show,
     }
     try:
         return handlers[args.command](args)
@@ -266,6 +274,31 @@ def _modules(args: argparse.Namespace) -> int:
     for name in registry.names():
         module = registry.get(name)
         print(f"{name.ljust(width)}  {type(module).summary()}".rstrip())
+    return EXIT_OK
+
+
+def _show(args: argparse.Namespace) -> int:
+    path = find_config(args.config)
+    config = load_config(path, env=merged_env(os.environ, args.env_file))
+    resolved = resolve_checks(config, ModuleRegistry.default(), source=str(path))
+    if args.name not in resolved:
+        close = difflib.get_close_matches(args.name, resolved, n=1)
+        hint = f"; did you mean '{close[0]}'?" if close else ""
+        print(f"error: no check named '{args.name}'{hint}", file=sys.stderr)
+        return EXIT_USAGE_ERROR
+    item = resolved[args.name]
+    check = item.check
+    data = {
+        "name": check.name,
+        "module": check.module,
+        "enabled": check.enabled and config.module_enabled(check.module),
+        "required": check.required,
+        "description": check.description,
+        "tags": list(check.tags),
+        "when": check.when.model_dump(mode="json", exclude_none=True) if check.when else None,
+        "params": item.params.model_dump(mode="json"),
+    }
+    print(yaml.safe_dump(data, sort_keys=False, allow_unicode=True).rstrip())
     return EXIT_OK
 
 
