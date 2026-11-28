@@ -163,3 +163,11 @@ checks:
     assert main(["run"]) == 2
     assert main(["run", "--env-file", ".env"]) == 0
     assert main(["validate", "--env-file", ".env"]) == 0
+
+
+def test_markdown_report(project):
+    write_config(project / "modular-data-ci.yml", "== 5")
+    assert main(["run", "--markdown", "out/summary.md"]) == 0
+    text = (project / "out" / "summary.md").read_text()
+    assert text.startswith("### Modular Data CI: passed")
+    assert "| ✅ success | `rows` |" in text

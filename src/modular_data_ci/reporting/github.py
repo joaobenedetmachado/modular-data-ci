@@ -54,8 +54,8 @@ def _cell(text: str) -> str:
     return text.replace("|", "\\|").replace("\n", " ")
 
 
-def render_step_summary(report: RunReport) -> str:
-    """Markdown table for ``$GITHUB_STEP_SUMMARY``."""
+def render_markdown(report: RunReport) -> str:
+    """Markdown summary: used for ``$GITHUB_STEP_SUMMARY`` and ``--markdown``."""
     summary = report.summary
     verdict = "passed" if report.passed else f"failed ({summary.blocking} blocking)"
     lines = [
@@ -83,5 +83,8 @@ def append_step_summary(report: RunReport, env: Mapping[str, str] | None = None)
     if not path:
         return False
     with open(path, "a", encoding="utf-8") as handle:
-        handle.write(render_step_summary(report))
+        handle.write(render_markdown(report))
     return True
+
+
+render_step_summary = render_markdown  # backwards compatible name

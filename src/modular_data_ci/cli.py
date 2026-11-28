@@ -25,6 +25,7 @@ from modular_data_ci.reporting.github import (
     append_step_summary,
     in_github_actions,
     render_annotations,
+    render_markdown,
 )
 from modular_data_ci.reporting.junit import write_junit
 from modular_data_ci.reporting.terminal import use_color
@@ -48,6 +49,7 @@ def build_parser() -> argparse.ArgumentParser:
     _add_config_argument(run)
     run.add_argument("--report", type=Path, help="write a JSON report to this path")
     run.add_argument("--junit", type=Path, help="write a JUnit XML report to this path")
+    run.add_argument("--markdown", type=Path, help="write a Markdown summary to this path")
     run.add_argument(
         "-x",
         "--fail-fast",
@@ -193,6 +195,9 @@ def _run(args: argparse.Namespace) -> int:
             write_json(report, args.report)
         if args.junit:
             write_junit(report, args.junit)
+        if args.markdown:
+            args.markdown.parent.mkdir(parents=True, exist_ok=True)
+            args.markdown.write_text(render_markdown(report), encoding="utf-8")
     except OSError as exc:
         print(f"error: cannot write report: {exc}", file=sys.stderr)
         return EXIT_USAGE_ERROR
