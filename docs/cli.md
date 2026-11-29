@@ -11,6 +11,7 @@ modular-data-ci [--version] <command> [options]
 | `list` | Print the configured checks with module, enabled and required flags |
 | `modules` | List available modules, including installed plugins |
 | `show NAME` | Print one check as YAML with every module setting and its default, after validation |
+| `diff BEFORE AFTER` | Compare two JSON reports: `broken`, `fixed`, `changed`, `added`, `removed`. `--fail-on-regression` exits 1 when a check stopped succeeding |
 | `init` | Write a starter config (`--connection duckdb\|sqlalchemy`, `--table NAME`, `--force`) |
 
 ## Finding the config
