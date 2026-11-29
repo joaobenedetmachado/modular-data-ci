@@ -24,6 +24,7 @@ from modular_data_ci.engine import Engine
 from modular_data_ci.errors import ConfigError, ModularDataCIError
 from modular_data_ci.registry import ModuleRegistry, resolve_checks
 from modular_data_ci.reporting import render_json, render_terminal, write_json
+from modular_data_ci.reporting.diff import diff_statuses, load_statuses, render_diff
 from modular_data_ci.reporting.github import (
     append_step_summary,
     in_github_actions,
@@ -32,7 +33,7 @@ from modular_data_ci.reporting.github import (
 )
 from modular_data_ci.reporting.junit import write_junit
 from modular_data_ci.reporting.terminal import use_color
-from modular_data_ci.results import EXIT_OK, EXIT_USAGE_ERROR
+from modular_data_ci.results import EXIT_CHECKS_FAILED, EXIT_OK, EXIT_USAGE_ERROR
 from modular_data_ci.scaffold import starter_config
 
 DEFAULT_CONFIG_NAMES = ("modular-data-ci.yml", "modular-data-ci.yaml", ".modular-data-ci.yml")
@@ -121,6 +122,15 @@ def build_parser() -> argparse.ArgumentParser:
     _add_config_argument(show)
     show.add_argument("name", help="check name")
 
+    diff = commands.add_parser("diff", help="compare check statuses between two JSON reports")
+    diff.add_argument("before", type=Path)
+    diff.add_argument("after", type=Path)
+    diff.add_argument(
+        "--fail-on-regression",
+        action="store_true",
+        help="exit 1 when a check went from success to anything else",
+    )
+
     init = commands.add_parser("init", help="write a starter configuration file")
     init.add_argument("path", nargs="?", type=Path, default=Path(DEFAULT_CONFIG_NAMES[0]))
     init.add_argument("--connection", choices=["duckdb", "sqlalchemy"], default="duckdb")
@@ -161,6 +171,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "modules": _modules,
         "init": _init,
         "show": _show,
+        "diff": _diff,
     }
     try:
         return handlers[args.command](args)
@@ -299,6 +310,14 @@ def _show(args: argparse.Namespace) -> int:
         "params": item.params.model_dump(mode="json"),
     }
     print(yaml.safe_dump(data, sort_keys=False, allow_unicode=True).rstrip())
+    return EXIT_OK
+
+
+def _diff(args: argparse.Namespace) -> int:
+    changes = diff_statuses(load_statuses(args.before), load_statuses(args.after))
+    sys.stdout.write(render_diff(changes))
+    if args.fail_on_regression and any(change.kind == "broken" for change in changes):
+        return EXIT_CHECKS_FAILED
     return EXIT_OK
 
 
