@@ -78,9 +78,9 @@ def build_json_schema(registry: ModuleRegistry | None = None) -> dict[str, Any]:
         },
     }
     schema = {
+        **root,
         "$schema": SCHEMA_URL,
         "title": "Modular Data CI configuration",
-        **root,
         "$defs": defs,
     }
     return _allow_env_references(schema)

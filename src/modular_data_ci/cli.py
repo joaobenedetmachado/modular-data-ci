@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import json
 import os
 import sys
 from collections.abc import Sequence
@@ -20,6 +21,7 @@ import yaml
 from modular_data_ci import __version__
 from modular_data_ci.config import Config, load_config, plan_checks
 from modular_data_ci.config.env_file import merged_env
+from modular_data_ci.config.json_schema import build_json_schema
 from modular_data_ci.engine import Engine
 from modular_data_ci.errors import ConfigError, ModularDataCIError
 from modular_data_ci.registry import ModuleRegistry, resolve_checks
@@ -131,6 +133,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="exit 1 when a check went from success to anything else",
     )
 
+    schema = commands.add_parser(
+        "schema", help="print the JSON Schema of the config file (for editor completion)"
+    )
+    schema.add_argument("-o", "--output", type=Path, help="write to this file instead of stdout")
+
     init = commands.add_parser("init", help="write a starter configuration file")
     init.add_argument("path", nargs="?", type=Path, default=Path(DEFAULT_CONFIG_NAMES[0]))
     init.add_argument("--connection", choices=["duckdb", "sqlalchemy"], default="duckdb")
@@ -172,6 +179,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "init": _init,
         "show": _show,
         "diff": _diff,
+        "schema": _schema,
     }
     try:
         return handlers[args.command](args)
@@ -318,6 +326,17 @@ def _diff(args: argparse.Namespace) -> int:
     sys.stdout.write(render_diff(changes))
     if args.fail_on_regression and any(change.kind == "broken" for change in changes):
         return EXIT_CHECKS_FAILED
+    return EXIT_OK
+
+
+def _schema(args: argparse.Namespace) -> int:
+    text = json.dumps(build_json_schema(), indent=2) + "\n"
+    if args.output:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(text, encoding="utf-8")
+        print(f"wrote {args.output}")
+    else:
+        sys.stdout.write(text)
     return EXIT_OK
 
 
