@@ -9,6 +9,19 @@ modules: { ... }      # optional
 checks: [ ... ]       # required, at least one
 ```
 
+## Editor completion
+
+Generate the JSON Schema once (it includes installed plugins) and point the YAML language server at it, e.g. in VS Code with the Red Hat YAML extension:
+
+```bash
+modular-data-ci schema -o .modular-data-ci.schema.json
+```
+
+```yaml
+# yaml-language-server: $schema=.modular-data-ci.schema.json
+version: 1
+```
+
 Unknown keys are rejected everywhere, so typos fail loudly instead of being ignored. Duplicate keys in a mapping are also rejected.
 
 ## `connection`
