@@ -5,6 +5,7 @@ A configuration file is YAML. A complete example lives in [`examples/modular-dat
 ```yaml
 version: 1            # optional, only 1 is supported
 connection: { ... }   # required
+defaults: { ... }     # optional
 modules: { ... }      # optional
 checks: [ ... ]       # required, at least one
 ```
@@ -53,6 +54,16 @@ connection:
 ```
 
 A missing file or a failing setup statement makes every check report `error` with the reason.
+
+## `defaults`
+
+Values for every check that does not set them: `enabled`, `required`, `tags`.
+
+```yaml
+defaults:
+  required: false     # start in warning mode, promote checks one by one
+  tags: [warehouse]
+```
 
 ## `modules`
 
