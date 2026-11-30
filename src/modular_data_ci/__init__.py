@@ -7,4 +7,7 @@ try:
 except PackageNotFoundError:  # pragma: no cover - running from a source tree without install
     __version__ = "0.0.0+unknown"
 
-__all__ = ["__version__"]
+from modular_data_ci.api import run_checks
+from modular_data_ci.results import CheckResult, CheckStatus, RunReport
+
+__all__ = ["CheckResult", "CheckStatus", "RunReport", "__version__", "run_checks"]
