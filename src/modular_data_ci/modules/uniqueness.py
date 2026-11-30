@@ -19,7 +19,7 @@ class UniquenessParams(ModuleParams):
     sample_size: int = Field(default=5, ge=0, le=100)
     """How many duplicated keys to include in the result details."""
 
-    @field_validator("columns", mode="before")
+    @field_validator("columns", mode="before", json_schema_input_type=str | list[str])
     @classmethod
     def _single(cls, value: object) -> object:
         return [value] if isinstance(value, str) else value

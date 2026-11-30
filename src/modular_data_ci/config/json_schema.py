@@ -12,6 +12,29 @@ from modular_data_ci.config.models import CheckConfig, Config
 from modular_data_ci.registry import ModuleRegistry
 
 SCHEMA_URL = "https://json-schema.org/draft/2020-12/schema"
+ENV_REFERENCE = {"type": "string", "pattern": r"\$\{[A-Za-z_][A-Za-z0-9_]*(:-[^}]*)?\}"}
+_NON_STRING = {"boolean", "integer", "number"}
+CONDITION_SHORTHAND = {
+    "type": "string",
+    "pattern": r"^\s*(==|!=|>=|<=|>|<)\s*[-+]?\d",
+    "description": "Shorthand condition, e.g. '> 0' or '== 100'",
+}
+
+
+def _allow_env_references(node: Any) -> Any:
+    """Typed values may be written as ``${VAR}`` and converted after interpolation."""
+    if isinstance(node, list):
+        return [_allow_env_references(item) for item in node]
+    if not isinstance(node, dict):
+        return node
+    if node.get("$ref") == "#/$defs/Condition":  # shorthand: "> 0"
+        return {"anyOf": [node, CONDITION_SHORTHAND]}
+    node = {key: _allow_env_references(value) for key, value in node.items()}
+    kind = node.get("type")
+    if isinstance(kind, str) and kind in _NON_STRING:
+        keep = {k: node.pop(k) for k in ("title", "description", "default") if k in node}
+        return {**keep, "anyOf": [node, ENV_REFERENCE]}
+    return node
 
 
 def _common_check_properties() -> tuple[dict[str, Any], dict[str, Any]]:
@@ -54,4 +77,10 @@ def build_json_schema(registry: ModuleRegistry | None = None) -> dict[str, Any]:
             "allOf": [{"if": variant.pop("if"), "then": variant} for variant in variants],
         },
     }
-    return {"$schema": SCHEMA_URL, "title": "Modular Data CI configuration", **root, "$defs": defs}
+    schema = {
+        "$schema": SCHEMA_URL,
+        "title": "Modular Data CI configuration",
+        **root,
+        "$defs": defs,
+    }
+    return _allow_env_references(schema)

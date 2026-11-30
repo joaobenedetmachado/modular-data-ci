@@ -48,7 +48,11 @@ class WhenConfig(BaseModel):
     sql: str | None = Field(default=None, min_length=1)
     """Query returning a boolean or number in the first column of the first row."""
 
-    @field_validator("env", mode="before")
+    @field_validator(
+        "env",
+        mode="before",
+        json_schema_input_type=dict[str, str | int | float | bool | list[str | int | float | bool]],
+    )
     @classmethod
     def _normalize_env(cls, value: Any) -> Any:
         if not isinstance(value, Mapping):
@@ -71,7 +75,7 @@ class WhenConfig(BaseModel):
                 raise ValueError(f"invalid environment variable name {name!r}")
         return value
 
-    @field_validator("depends_on", mode="before")
+    @field_validator("depends_on", mode="before", json_schema_input_type=str | list[str])
     @classmethod
     def _single_dependency(cls, value: Any) -> Any:
         return [value] if isinstance(value, str) else value

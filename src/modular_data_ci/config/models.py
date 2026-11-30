@@ -77,7 +77,7 @@ class CheckConfig(BaseModel):
     """Free-form labels used to select checks, e.g. ``--tag nightly``."""
     when: WhenConfig | None = None
 
-    @field_validator("tags", mode="before")
+    @field_validator("tags", mode="before", json_schema_input_type=str | list[str])
     @classmethod
     def _tags(cls, value: Any) -> Any:
         value = [value] if isinstance(value, str) else value

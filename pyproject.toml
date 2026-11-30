@@ -20,7 +20,7 @@ classifiers = [
     "Topic :: Software Development :: Quality Assurance",
 ]
 dependencies = [
-    "pydantic>=2.6",
+    "pydantic>=2.9",
     "pyyaml>=6.0",
     "duckdb>=1.0",
 ]
@@ -36,6 +36,7 @@ modular-data-ci = "modular_data_ci.cli:main"
 
 [dependency-groups]
 dev = [
+    "jsonschema>=4.0",
     "pytest>=8.0",
     "ruff>=0.6",
     "sqlalchemy>=2.0",
