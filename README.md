@@ -136,7 +136,7 @@ Failing checks show up as annotations and in the job summary. See [docs/github-a
 
 Every check returns one of: `success`, `failure`, `skipped`, `error`. A run fails (exit code `1`) when a required check ends in `failure` or `error`. Exit code `2` means the configuration or arguments are invalid.
 
-See [docs/architecture.md](docs/architecture.md) for the layers and module contract, and [docs/cli.md](docs/cli.md) for every command and option.
+See [docs/architecture.md](docs/architecture.md) for the layers and module contract, [docs/cli.md](docs/cli.md) for every command and option, and [docs/python-api.md](docs/python-api.md) to run checks from Python.
 
 ## Development
 
