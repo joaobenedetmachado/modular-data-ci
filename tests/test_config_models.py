@@ -111,3 +111,30 @@ def test_check_tags():
     assert CheckConfig(name="a", module="m", tags=["x", "y.z"]).tags == ("x", "y.z")
     with pytest.raises(ValueError, match="invalid tag"):
         CheckConfig(name="a", module="m", tags=["has space"])
+
+
+def test_defaults_apply_unless_overridden():
+    from modular_data_ci.config import parse_config
+
+    config = parse_config(
+        """
+connection: {type: duckdb}
+defaults: {required: false, tags: [team-a]}
+checks:
+  - {name: a, module: m}
+  - {name: b, module: m, required: true, tags: [other]}
+"""
+    )
+    a, b = config.checks
+    assert (a.required, a.tags) == (False, ("team-a",))
+    assert (b.required, b.tags) == (True, ("other",))
+
+
+def test_defaults_reject_unknown_keys():
+    from modular_data_ci.config import parse_config
+    from modular_data_ci.errors import ConfigError
+
+    with pytest.raises(ConfigError, match=r"defaults\.table: unknown key"):
+        parse_config(
+            "connection: {type: duckdb}\ndefaults: {table: x}\nchecks: [{name: a, module: m}]"
+        )

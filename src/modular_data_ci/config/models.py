@@ -91,11 +91,32 @@ class CheckConfig(BaseModel):
         return dict(self.model_extra or {})
 
 
+class CheckDefaults(_StrictModel):
+    """Values applied to every check that does not set them itself."""
+
+    enabled: bool | None = None
+    required: bool | None = None
+    tags: tuple[str, ...] | None = None
+
+
 class Config(_StrictModel):
     version: Literal[1] = 1
     connection: ConnectionConfig
+    defaults: CheckDefaults = Field(default_factory=CheckDefaults)
     modules: dict[str, ModuleSettings] = Field(default_factory=dict)
     checks: list[CheckConfig] = Field(min_length=1)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _apply_defaults(cls, data: Any) -> Any:
+        if not isinstance(data, dict) or not isinstance(data.get("defaults"), dict):
+            return data
+        defaults = {k: v for k, v in data["defaults"].items() if k in CheckDefaults.model_fields}
+        checks = data.get("checks")
+        if not isinstance(checks, list):
+            return data
+        merged = [{**defaults, **check} if isinstance(check, dict) else check for check in checks]
+        return {**data, "checks": merged}
 
     @field_validator("checks")
     @classmethod
