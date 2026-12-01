@@ -11,6 +11,8 @@ uv sync
 uv run pytest
 ```
 
+Optional: `uvx pre-commit install` runs Ruff and basic file checks on every commit.
+
 ## Before opening a pull request
 
 ```bash
