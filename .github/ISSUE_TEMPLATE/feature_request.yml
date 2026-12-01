@@ -1,0 +1,17 @@
+name: Feature request
+description: A new module, option or integration
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What data quality problem are you trying to catch?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed configuration
+      description: How would you like to write it in YAML?
+      render: yaml
