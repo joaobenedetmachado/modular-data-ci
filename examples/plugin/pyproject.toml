@@ -1,0 +1,13 @@
+[project]
+name = "mdci-no-future"
+version = "0.1.0"
+description = "Example Modular Data CI plugin: timestamps must not be in the future."
+requires-python = ">=3.10"
+dependencies = ["modular-data-ci>=0.1"]
+
+[project.entry-points."modular_data_ci.modules"]
+no_future_timestamps = "mdci_no_future:NoFutureTimestampsModule"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
