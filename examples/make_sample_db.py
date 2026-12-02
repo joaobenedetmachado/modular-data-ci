@@ -1,7 +1,7 @@
 """Create the sample DuckDB database used by examples/modular-data-ci.yml.
 
     python examples/make_sample_db.py            # healthy data, all checks pass
-    python examples/make_sample_db.py --broken   # stale data and negative amounts
+    python examples/make_sample_db.py --broken   # stale data, negative amounts, bad customers
 
 Timestamps are generated relative to the current time (UTC), so the freshness and
 period-based checks pass right after the database is created.
@@ -55,6 +55,23 @@ def build(path: Path, *, now: datetime, broken: bool = False, seed: int = 42) ->
             """
         )
         conn.executemany("INSERT INTO orders VALUES (?, ?, ?, ?, ?)", rows)
+        conn.execute(
+            """
+            CREATE TABLE customers (
+                id INTEGER NOT NULL,
+                email VARCHAR,
+                country VARCHAR NOT NULL
+            )
+            """
+        )
+        countries = ["BR", "US", "PT", "AR"]
+        customers = [
+            (i, f"customer{i}@example.com", countries[i % len(countries)]) for i in range(1, 301)
+        ]
+        if broken:
+            customers = [c for c in customers if c[0] != 7]  # orders now point at a missing id
+            customers[0] = (customers[0][0], "not-an-email", "ZZ")
+        conn.executemany("INSERT INTO customers VALUES (?, ?, ?)", customers)
     return len(rows)
 
 
