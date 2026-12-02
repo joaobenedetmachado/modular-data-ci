@@ -48,7 +48,7 @@ def test_healthy_run_exits_0(tmp_path):
     completed, report = _cli(tmp_path, broken=False)
     assert completed.returncode == 0, completed.stdout + completed.stderr
     assert "RESULT: PASSED" in completed.stdout
-    assert report["summary"]["success"] == 5
+    assert report["summary"]["success"] == 9
     assert (tmp_path / "junit.xml").exists()
 
 

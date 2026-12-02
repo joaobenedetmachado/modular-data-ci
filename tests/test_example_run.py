@@ -42,6 +42,10 @@ def test_healthy_data_passes(tmp_path):
         "revenue_matches_target": "success",
         "daily_orders_stable": "success",
         "no_negative_amounts": "success",
+        "customer_ids_unique": "success",
+        "orders_have_customers": "success",
+        "valid_customer_emails": "success",
+        "known_countries": "success",
         "prod_only_coupon_check": "skipped",
         "legacy_table_schema": "skipped",
     }
@@ -60,6 +64,10 @@ def test_broken_data_fails_the_run(tmp_path):
     assert statuses["orders_fresh"] == "failure"
     assert statuses["revenue_matches_target"] == "failure"
     assert statuses["no_negative_amounts"] == "failure"
+    assert statuses["customer_ids_unique"] == "success"
+    assert statuses["orders_have_customers"] == "failure"
+    assert statuses["valid_customer_emails"] == "failure"
+    assert statuses["known_countries"] == "failure"
     assert not report.passed
     assert report.exit_code == 1
     negatives = next(r for r in report.results if r.name == "no_negative_amounts")

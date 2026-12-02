@@ -69,7 +69,8 @@ def build(path: Path, *, now: datetime, broken: bool = False, seed: int = 42) ->
             (i, f"customer{i}@example.com", countries[i % len(countries)]) for i in range(1, 301)
         ]
         if broken:
-            customers = [c for c in customers if c[0] != 7]  # orders now point at a missing id
+            missing = rows[0][1]  # the first order's customer disappears
+            customers = [c for c in customers if c[0] != missing]
             customers[0] = (customers[0][0], "not-an-email", "ZZ")
         conn.executemany("INSERT INTO customers VALUES (?, ?, ?)", customers)
     return len(rows)

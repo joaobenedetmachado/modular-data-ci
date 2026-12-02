@@ -60,6 +60,34 @@ checks:
     sql: SELECT COUNT(*) FROM orders WHERE amount < 0
     condition: "== 0"
 
+  - name: customer_ids_unique
+    module: uniqueness
+    table: customers
+    columns: [id]
+    tags: [customers]
+
+  - name: orders_have_customers
+    module: referential_integrity
+    table: orders
+    column: customer_id
+    references: { table: customers, column: id }
+    tags: [customers]
+
+  - name: valid_customer_emails
+    module: pattern
+    table: customers
+    column: email
+    regex: '[^@\s]+@[^@\s]+\.[a-z]+'
+    tags: [customers]
+
+  - name: known_countries
+    module: accepted_values
+    table: customers
+    column: country
+    values: [BR, US, PT, AR]
+    required: false
+    tags: [customers]
+
   - name: prod_only_coupon_check
     module: custom_sql
     sql: SELECT COUNT(*) FROM orders WHERE coupon_code IS NOT NULL AND amount = 0

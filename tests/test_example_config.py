@@ -5,18 +5,11 @@ from pathlib import Path
 import pytest
 
 from modular_data_ci.config import load_config, plan_checks
-from modular_data_ci.modules.aggregation import AggregationParams
-from modular_data_ci.modules.custom_sql import CustomSqlParams
-from modular_data_ci.modules.freshness import FreshnessParams
-from modular_data_ci.modules.schema import SchemaParams
+from modular_data_ci.registry import ModuleRegistry
 
 EXAMPLE = Path(__file__).parent.parent / "examples" / "modular-data-ci.yml"
-PARAMS = {
-    "schema": SchemaParams,
-    "freshness": FreshnessParams,
-    "aggregation": AggregationParams,
-    "custom_sql": CustomSqlParams,
-}
+REGISTRY = ModuleRegistry.default()
+CHECK_COUNT = 11
 
 
 @pytest.fixture
@@ -29,10 +22,10 @@ def test_example_loads_with_defaults(config):
     assert config.module_enabled("aggregation")
 
 
-@pytest.mark.parametrize("index", range(7))
+@pytest.mark.parametrize("index", range(CHECK_COUNT))
 def test_example_check_params_are_valid(config, index):
     check = config.checks[index]
-    PARAMS[check.module].model_validate(check.params)
+    REGISTRY.get(check.module).parse_params(check.params)
 
 
 def test_example_env_overrides(config):
@@ -45,4 +38,4 @@ def test_example_env_overrides(config):
 
 
 def test_example_check_count_matches_parametrization(config):
-    assert len(config.checks) == 7
+    assert len(config.checks) == CHECK_COUNT
