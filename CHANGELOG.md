@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- Modules: `row_count`, `not_null`, `uniqueness`, `accepted_values`, `value_range`, `string_length`, `pattern`, `referential_integrity`, `table_comparison`, `failing_rows`.
+- Check `tags`, top-level `defaults`, and `--tag` selection.
+- DuckDB `files` (views over CSV/Parquet/JSON) and `setup` statements.
+- CLI: `init`, `show`, `diff`, `schema`; `run --dry-run`, `--fail-fast`, `--format json`, `--markdown`, `--env-file`.
+- JSON Schema for editor completion.
+- Python API: `modular_data_ci.run_checks`.
+- Total run duration in the summary and the JSON report.
+
+### Fixed
+
+- SQLAlchemy sources failed on statements that return no rows.
+
 ## [0.1.0] - 2026-11-23
 
 First public release.
