@@ -138,6 +138,10 @@ Every check returns one of: `success`, `failure`, `skipped`, `error`. A run fail
 
 See [docs/architecture.md](docs/architecture.md) for the layers and module contract, [docs/cli.md](docs/cli.md) for every command and option, and [docs/python-api.md](docs/python-api.md) to run checks from Python.
 
+## Documentation
+
+Start at [docs/README.md](docs/README.md).
+
 ## Development
 
 ```bash
