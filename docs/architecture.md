@@ -127,6 +127,6 @@ Third-party packages can add modules without changes to this repository:
 row_count = "my_package.checks:RowCountModule"
 ```
 
-The entry point name must equal the module's `name`. Name clashes with built-in modules are rejected.
+The entry point name must equal the module's `name`. Name clashes with built-in modules are rejected. Step-by-step guide: [plugins.md](plugins.md).
 
 Full configuration reference: [configuration.md](configuration.md). CLI: [cli.md](cli.md).
