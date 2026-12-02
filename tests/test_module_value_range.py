@@ -28,3 +28,8 @@ def test_exclusive_bounds(users):
 def test_needs_a_bound():
     with pytest.raises(ValidationError):
         ValueRangeModule().parse_params({"table": "t", "column": "c"})
+
+
+def test_min_greater_than_max_rejected():
+    with pytest.raises(ValidationError, match="must not be greater"):
+        ValueRangeModule().parse_params({"table": "t", "column": "c", "min": 5, "max": 1})

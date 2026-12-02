@@ -42,3 +42,15 @@ def test_column_required():
         TableComparisonModule().parse_params(
             {"source": {"table": "a"}, "target": {"table": "b"}, "function": "sum"}
         )
+
+
+def test_count_distinct(ctx):
+    outcome = run_module(
+        TableComparisonModule,
+        ctx,
+        source={"table": "staging"},
+        target={"table": "staging"},
+        function="count_distinct",
+        column="id",
+    )
+    assert outcome.details["source_value"] == 100
