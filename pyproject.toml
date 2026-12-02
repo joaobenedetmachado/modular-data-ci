@@ -38,6 +38,7 @@ modular-data-ci = "modular_data_ci.cli:main"
 dev = [
     "jsonschema>=4.0",
     "pytest>=8.0",
+    "pytest-cov>=5.0",
     "ruff>=0.6",
     "sqlalchemy>=2.0",
 ]
@@ -69,4 +70,17 @@ select = [
     "SIM", # simplify
     "PT",  # pytest style
     "RUF", # ruff-specific
+]
+
+[tool.coverage.run]
+source = ["modular_data_ci"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+fail_under = 90
+exclude_also = [
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
 ]
