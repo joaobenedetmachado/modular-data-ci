@@ -40,3 +40,14 @@ def test_junit_structure():
 
 def test_write_junit(tmp_path):
     assert write_junit(REPORT, tmp_path / "a" / "j.xml").read_text().startswith("<?xml")
+
+
+def test_description_property():
+    report = RunReport(
+        tool_version="1",
+        started_at=T,
+        finished_at=T,
+        results=[CheckResult(name="a", module="m", status=CheckStatus.SUCCESS, description="d")],
+    )
+    case = ET.fromstring(render_junit(report).split("?>", 1)[1])[0]
+    assert case.find("properties/property").attrib == {"name": "description", "value": "d"}

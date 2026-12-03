@@ -30,6 +30,9 @@ def render_junit(report: RunReport) -> str:
             name=result.name,
             time=f"{result.duration_ms / 1000:.3f}",
         )
+        if result.description:
+            properties = ET.SubElement(case, "properties")
+            ET.SubElement(properties, "property", name="description", value=result.description)
         message = result.message or result.status.value
         if result.status is CheckStatus.FAILURE:
             tag = "failure"
