@@ -5,6 +5,7 @@ A configuration file is YAML. A complete example lives in [`examples/modular-dat
 ```yaml
 version: 1            # optional, only 1 is supported
 connection: { ... }   # required
+include: [ ... ]      # optional
 defaults: { ... }     # optional
 modules: { ... }      # optional
 checks: [ ... ]       # required, at least one
@@ -54,6 +55,23 @@ connection:
 ```
 
 A missing file or a failing setup statement makes every check report `error` with the reason.
+
+## `include`
+
+Split checks across files. Paths are relative to the including file; globs are expanded in sorted order. Included files may only contain `checks:`; their checks are appended after the main file's, in order. `${VAR}` interpolation and validation run on the merged result.
+
+```yaml
+# modular-data-ci.yml
+connection: { type: duckdb, path: warehouse.duckdb }
+include:
+  - checks/*.yml
+```
+
+```yaml
+# checks/orders.yml
+checks:
+  - { name: orders_not_empty, module: row_count, table: orders, min: 1 }
+```
 
 ## `defaults`
 
