@@ -46,3 +46,16 @@ def test_step_summary_table(tmp_path):
     assert "### Modular Data CI: failed (1 blocking)" in text
     assert "| ❌ failure | `a\\|b` | m | yes | x |" in text
     assert not append_step_summary(r, {})
+
+
+def test_markdown_collapses_passing_checks_in_long_runs():
+    from modular_data_ci.reporting.github import render_markdown
+
+    results = [
+        CheckResult(name=f"ok{i}", module="m", status=CheckStatus.SUCCESS) for i in range(11)
+    ] + [CheckResult(name="bad", module="m", status=CheckStatus.FAILURE, message="x")]
+    text = render_markdown(report(*results))
+    before, details = text.split("<details>")
+    assert "`bad`" in before
+    assert "`ok0`" not in before
+    assert "11 passed or skipped" in details

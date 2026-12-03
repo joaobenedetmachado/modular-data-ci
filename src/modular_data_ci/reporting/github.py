@@ -54,6 +54,19 @@ def _cell(text: str) -> str:
     return text.replace("|", "\\|").replace("\n", " ")
 
 
+_TABLE_HEADER = ["| Status | Check | Module | Required | Message |", "|---|---|---|---|---|"]
+COLLAPSE_PASSING_AFTER = 10
+"""With more checks than this, passing and skipped ones go in a collapsed section."""
+
+
+def _row(result: CheckResult) -> str:
+    return (
+        f"| {_STATUS_ICONS[result.status]} {result.status.value} | `{_cell(result.name)}` "
+        f"| {result.module} | {'yes' if result.required else 'no'} "
+        f"| {_cell(result.message)} |"
+    )
+
+
 def render_markdown(report: RunReport) -> str:
     """Markdown summary: used for ``$GITHUB_STEP_SUMMARY`` and ``--markdown``."""
     summary = report.summary
@@ -64,15 +77,24 @@ def render_markdown(report: RunReport) -> str:
         f"{summary.total} checks: {summary.success} passed, {summary.failure} failed, "
         f"{summary.error} errors, {summary.skipped} skipped",
         "",
-        "| Status | Check | Module | Required | Message |",
-        "|---|---|---|---|---|",
     ]
-    for result in report.results:
-        lines.append(
-            f"| {_STATUS_ICONS[result.status]} {result.status.value} | `{_cell(result.name)}` "
-            f"| {result.module} | {'yes' if result.required else 'no'} "
-            f"| {_cell(result.message)} |"
-        )
+    if len(report.results) <= COLLAPSE_PASSING_AFTER:
+        lines += _TABLE_HEADER + [_row(result) for result in report.results]
+        return "\n".join(lines) + "\n"
+
+    problems = [r for r in report.results if r.status in (CheckStatus.FAILURE, CheckStatus.ERROR)]
+    others = [r for r in report.results if r not in problems]
+    if problems:
+        lines += _TABLE_HEADER + [_row(result) for result in problems] + [""]
+    if others:
+        lines += [
+            f"<details><summary>{len(others)} passed or skipped</summary>",
+            "",
+            *_TABLE_HEADER,
+            *[_row(result) for result in others],
+            "",
+            "</details>",
+        ]
     return "\n".join(lines) + "\n"
 
 
