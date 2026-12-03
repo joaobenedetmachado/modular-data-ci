@@ -29,29 +29,74 @@ _VARIABLE = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)(?::-(.*))?$", re.S)
 _CONNECTION_TAGS = {"duckdb", "sqlalchemy"}
 
 
-def load_config(path: str | Path, env: Mapping[str, str] | None = None) -> Config:
-    path = Path(path)
+def _read(path: Path) -> str:
     source = str(path)
     try:
-        text = path.read_text(encoding="utf-8")
+        return path.read_text(encoding="utf-8")
     except FileNotFoundError:
         raise ConfigError(source, ["file not found"]) from None
     except IsADirectoryError:
         raise ConfigError(source, ["expected a file, got a directory"]) from None
     except (OSError, UnicodeDecodeError) as exc:
         raise ConfigError(source, [f"cannot read file: {exc}"]) from None
-    return parse_config(text, env=env, source=source)
+
+
+def load_config(path: str | Path, env: Mapping[str, str] | None = None) -> Config:
+    path = Path(path)
+    source = str(path)
+    raw = _parse_yaml(_read(path), source)
+    if "include" in raw:
+        raw = _resolve_includes(raw, path.parent, source)
+    return _validate(raw, env, source)
 
 
 def parse_config(
     text: str, *, env: Mapping[str, str] | None = None, source: str = "<string>"
 ) -> Config:
     raw = _parse_yaml(text, source)
+    if "include" in raw:
+        raise ConfigError(source, ["include: only works when loading a file (load_config)"])
+    return _validate(raw, env, source)
+
+
+def _validate(raw: dict[str, Any], env: Mapping[str, str] | None, source: str) -> Config:
     raw = interpolate_env(raw, os.environ if env is None else env, source=source)
     try:
         return Config.model_validate(raw)
     except ValidationError as exc:
         raise ConfigError(source, format_validation_error(exc, raw)) from None
+
+
+def _resolve_includes(raw: dict[str, Any], base: Path, source: str) -> dict[str, Any]:
+    """Append the ``checks`` of included files, in order. Globs are sorted."""
+    patterns = raw.pop("include")
+    patterns = [patterns] if isinstance(patterns, str) else patterns
+    if not isinstance(patterns, list) or not all(isinstance(p, str) for p in patterns):
+        raise ConfigError(source, ["include: expected a path or a list of paths"])
+    checks = list(raw.get("checks") or [])
+    problems: list[str] = []
+    for pattern in patterns:
+        matches = (
+            sorted(base.glob(pattern)) if any(c in pattern for c in "*?[") else [base / pattern]
+        )
+        if not matches:
+            problems.append(f"include: no file matches {pattern!r}")
+        for path in matches:
+            included = _parse_yaml(_read(path), str(path))
+            extra = set(included) - {"checks"}
+            if extra:
+                problems.append(
+                    f"{path}: included files may only contain 'checks' "
+                    f"(found {', '.join(sorted(extra))})"
+                )
+                continue
+            if not isinstance(included.get("checks"), list):
+                problems.append(f"{path}: 'checks' must be a list")
+                continue
+            checks.extend(included["checks"])
+    if problems:
+        raise ConfigError(source, problems)
+    return {**raw, "checks": checks}
 
 
 # --- YAML -------------------------------------------------------------------
