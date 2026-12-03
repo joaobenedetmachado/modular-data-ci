@@ -144,7 +144,10 @@ def build_parser() -> argparse.ArgumentParser:
     init.add_argument("--table", default="my_table", help="table used in the example checks")
     init.add_argument("--force", action="store_true", help="overwrite an existing file")
 
-    commands.add_parser("modules", help="list available validation modules (built-in and plugins)")
+    modules = commands.add_parser(
+        "modules", help="list available validation modules (built-in and plugins)"
+    )
+    modules.add_argument("--json", action="store_true", help="print JSON")
     return parser
 
 
@@ -289,6 +292,14 @@ def _list(args: argparse.Namespace) -> int:
 
 def _modules(args: argparse.Namespace) -> int:
     registry = ModuleRegistry.default()
+    if args.json:
+        classes = {name: type(registry.get(name)) for name in registry.names()}
+        data = [
+            {"name": name, "summary": cls.summary(), "class": f"{cls.__module__}.{cls.__name__}"}
+            for name, cls in classes.items()
+        ]
+        print(json.dumps(data, indent=2))
+        return EXIT_OK
     width = max(len(name) for name in registry.names())
     for name in registry.names():
         module = registry.get(name)
