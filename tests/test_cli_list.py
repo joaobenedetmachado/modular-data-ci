@@ -18,3 +18,24 @@ checks:
     assert lines[0].split() == ["NAME", "MODULE", "ENABLED", "REQUIRED", "TAGS", "DESCRIPTION"]
     assert lines[1].split() == ["a", "custom_sql", "yes", "yes", "fast", "First"]
     assert lines[2].split() == ["b", "freshness", "no", "no", "-"]
+
+
+def test_list_json(tmp_path, capsys):
+    import json
+
+    cfg = tmp_path / "c.yml"
+    cfg.write_text(
+        "connection: {type: duckdb}\n"
+        "checks: [{name: a, module: row_count, table: t, min: 1, tags: [x]}]\n"
+    )
+    assert main(["list", "-c", str(cfg), "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == [
+        {
+            "name": "a",
+            "module": "row_count",
+            "enabled": True,
+            "required": True,
+            "tags": ["x"],
+            "description": None,
+        }
+    ]

@@ -119,6 +119,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     listing = commands.add_parser("list", help="list the configured checks")
     _add_config_argument(listing)
+    listing.add_argument("--json", action="store_true", help="print JSON")
 
     show = commands.add_parser("show", help="print one check with its validated settings")
     _add_config_argument(show)
@@ -270,6 +271,20 @@ def _validate(args: argparse.Namespace) -> int:
 
 def _list(args: argparse.Namespace) -> int:
     config = load_config(find_config(args.config), env=merged_env(os.environ, args.env_file))
+    if args.json:
+        data = [
+            {
+                "name": check.name,
+                "module": check.module,
+                "enabled": check.enabled and config.module_enabled(check.module),
+                "required": check.required,
+                "tags": list(check.tags),
+                "description": check.description,
+            }
+            for check in config.checks
+        ]
+        print(json.dumps(data, indent=2))
+        return EXIT_OK
     rows = [("NAME", "MODULE", "ENABLED", "REQUIRED", "TAGS", "DESCRIPTION")]
     for check in config.checks:
         enabled = check.enabled and config.module_enabled(check.module)
