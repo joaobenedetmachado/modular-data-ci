@@ -1,4 +1,4 @@
-.PHONY: install test lint format check sample run clean
+.PHONY: install test lint types format check sample run clean
 
 install:
 	uv sync
@@ -14,7 +14,10 @@ format:
 	uv run ruff check --fix .
 	uv run ruff format .
 
-check: lint test
+types:
+	uv run mypy
+
+check: lint types test
 
 sample:
 	uv run python examples/make_sample_db.py
