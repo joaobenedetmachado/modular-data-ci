@@ -68,6 +68,8 @@ class CheckResult(BaseModel):
     message: str = ""
     details: dict[str, Any] = Field(default_factory=dict)
     duration_ms: float = Field(default=0.0, ge=0)
+    description: str | None = None
+    tags: tuple[str, ...] = ()
 
     @property
     def blocking(self) -> bool:

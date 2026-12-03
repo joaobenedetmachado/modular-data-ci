@@ -241,3 +241,18 @@ def test_connection_failure_marks_running_checks_as_errors():
     assert _statuses(report) == {"a": "error", "b": "skipped"}
     assert report.results[0].message == "DuckDB database file not found: x.duckdb"
     assert report.exit_code == EXIT_CHECKS_FAILED
+
+
+def test_results_carry_description_and_tags():
+    from modular_data_ci.config import parse_config
+    from modular_data_ci.engine import Engine
+    from tests.fakes import FakeSource
+
+    config = parse_config(
+        "connection: {type: duckdb}\n"
+        "checks: [{name: a, module: custom_sql, sql: SELECT 1, condition: '== 1',"
+        " description: Why, tags: [t]}]\n"
+    )
+    report = Engine(source_factory=lambda c: FakeSource(1)).run(config)
+    assert report.results[0].description == "Why"
+    assert report.results[0].tags == ("t",)

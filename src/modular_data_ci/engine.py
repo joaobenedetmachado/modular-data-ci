@@ -143,6 +143,8 @@ class Engine:
                 message=outcome.message,
                 details=to_jsonable_python(outcome.details, fallback=str),
                 duration_ms=round((time.perf_counter() - start) * 1000, 3),
+                description=check.description,
+                tags=check.tags,
             )
 
         if planned.skip_reason is not None:
