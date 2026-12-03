@@ -45,14 +45,16 @@ class AcceptedValuesModule(ValidationModule[AcceptedValuesParams]):
         }
         if not invalid:
             return CheckOutcome.success(f"all {params.column} values accepted", **details)
+        unexpected: dict[str, int] = {}
         if params.sample_size:
             rows = source.query(
                 f"SELECT {column}, COUNT(*) {base} GROUP BY {column} "
                 f"ORDER BY COUNT(*) DESC LIMIT {params.sample_size}",
                 bind,
             )
-            details["unexpected_values"] = {str(value): count for value, count in rows}
-        shown = ", ".join(map(str, details.get("unexpected_values", {})))
+            unexpected = {str(value): int(count) for value, count in rows}
+            details["unexpected_values"] = unexpected
+        shown = ", ".join(unexpected)
         suffix = f": {shown}" if shown else ""
         return CheckOutcome.failure(
             f"{invalid} row(s) with unexpected {params.column}{suffix}", **details

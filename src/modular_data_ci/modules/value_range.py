@@ -59,7 +59,9 @@ class ValueRangeModule(ValidationModule[ValueRangeParams]):
         bounds = _describe(params)
         if not count:
             return CheckOutcome.success(f"all {params.column} values {bounds}", **details)
-        observed = f"{format_number(to_number(smallest))}..{format_number(to_number(largest))}"
+        observed = (
+            f"{format_number(to_number(smallest) or 0)}..{format_number(to_number(largest) or 0)}"
+        )
         details["out_of_range_span"] = observed
         return CheckOutcome.failure(
             f"{count} row(s) with {params.column} outside {bounds} (found {observed})", **details

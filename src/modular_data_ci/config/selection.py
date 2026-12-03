@@ -65,7 +65,10 @@ def plan_checks(
 
 
 def _reject_unknown(
-    config: Config, names: set[str], modules: set[str], tags: set[str] = frozenset()
+    config: Config,
+    names: set[str],
+    modules: set[str],
+    tags: frozenset[str] | set[str] = frozenset(),
 ) -> None:
     known_names = {check.name for check in config.checks}
     known_modules = {check.module for check in config.checks}
