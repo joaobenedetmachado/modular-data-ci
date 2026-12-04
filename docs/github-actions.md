@@ -22,6 +22,7 @@ The action runs the same `modular-data-ci run` you use locally. A required check
 | `args` | `""` | Extra `run` arguments, e.g. `--skip slow_check -v` |
 | `version` | `local` | `0.1.0` installs from PyPI, `local` installs the action's own source, anything else is passed to `pip install` |
 | `extras` | `""` | e.g. `sqlalchemy` |
+| `working-directory` | `.` | Directory to run from; `config`, `report` and `junit` are relative to it |
 | `python-version` | `3.12` | |
 
 | Output | Meaning |
