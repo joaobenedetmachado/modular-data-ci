@@ -1,0 +1,22 @@
+# Fast checks on every pull request, the full suite every night.
+# Tag the fast checks in your config with `tags: [pr]`.
+name: Data quality (PR + nightly)
+
+on:
+  pull_request:
+  schedule:
+    - cron: "30 5 * * *"
+  workflow_dispatch:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: joaobenedetmachado/modular-data-ci@v0
+        with:
+          version: "0.2.0"
+          extras: sqlalchemy
+          args: ${{ github.event_name == 'pull_request' && '--tag pr' || '' }}
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
