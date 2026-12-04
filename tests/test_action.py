@@ -26,3 +26,8 @@ def test_example_workflows_are_valid_yaml():
     for path in files:
         workflow = yaml.safe_load(path.read_text())
         assert workflow["jobs"], path.name
+
+
+def test_run_step_honours_working_directory():
+    run = next(step for step in ACTION["runs"]["steps"] if step.get("id") == "run")
+    assert run["working-directory"] == "${{ inputs.working-directory }}"
