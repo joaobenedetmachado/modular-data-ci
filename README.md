@@ -13,6 +13,21 @@ Configuration-driven data quality checks for CI. Define reusable checks in YAML,
 
 > **Status:** v0.1.0, alpha. The configuration format may still change before 1.0; see [CHANGELOG.md](CHANGELOG.md).
 
+## Quickstart
+
+```bash
+pip install modular-data-ci
+modular-data-ci init --table orders      # writes modular-data-ci.yml
+modular-data-ci validate                 # checks the file, no database needed
+modular-data-ci run --report report.json
+```
+
+Or try it on a CSV with no database at all:
+
+```bash
+modular-data-ci run -c examples/csv/modular-data-ci.yml
+```
+
 ## Why
 
 Data pipelines break quietly: a column changes type, a table stops updating, a daily total drifts. Modular Data CI makes those checks part of your CI, so a pull request fails when the data it depends on no longer meets the rules you defined.
