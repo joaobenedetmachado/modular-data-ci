@@ -67,6 +67,10 @@ def build_json_schema(registry: ModuleRegistry | None = None) -> dict[str, Any]:
             }
         )
     defs.pop("CheckConfig", None)
+    root["properties"]["include"] = {
+        "description": "Files (globs allowed) whose 'checks' are appended to this file's",
+        "anyOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}],
+    }
     root["properties"]["checks"] = {
         "type": "array",
         "minItems": 1,

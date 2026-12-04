@@ -56,3 +56,14 @@ def test_typed_fields_accept_env_references():
         "checks": [{"name": "a", "module": "row_count", "table": "t", "min": "${MIN}"}],
     }
     jsonschema.validate(config, build_json_schema())
+
+
+def test_schema_accepts_include():
+    import jsonschema
+
+    config = {
+        "connection": {"type": "duckdb"},
+        "include": ["checks/*.yml"],
+        "checks": [{"name": "a", "module": "row_count", "table": "t", "min": 1}],
+    }
+    jsonschema.validate(config, build_json_schema())
