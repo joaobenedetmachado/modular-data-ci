@@ -60,3 +60,17 @@ jobs:
           failed = {r["name"] for r in report["results"] if r["status"] == "failure"}
           assert {"orders_fresh", "no_negative_amounts"} <= failed, failed
           PY
+
+  csv-example-in-subdirectory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: checks
+        uses: ./
+        with:
+          config: modular-data-ci.yml
+          working-directory: examples/csv
+        env:
+          MDCI_CSV_DIR: "."
+      - name: Report written in the working directory
+        run: test -f examples/csv/modular-data-ci-report.json

@@ -5,7 +5,7 @@ version: 1
 connection:
   type: duckdb
   files:
-    products: examples/csv/products.csv
+    products: ${MDCI_CSV_DIR:-examples/csv}/products.csv
 
 checks:
   - name: products_present
