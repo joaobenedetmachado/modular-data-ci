@@ -20,7 +20,7 @@ modular-data-ci.yml
 │   Execution engine    │   turn exceptions into `error`, collect results
 └───────────┬───────────┘
             ▼
-┌───────────────────────┐   schema · aggregation · freshness · custom_sql
+┌───────────────────────┐   schema · aggregation · freshness · custom_sql · ...
 │  Validation modules   │   talk to data only through the DataSource protocol
 └───────────┬───────────┘
             ▼
@@ -47,13 +47,18 @@ modular-data-ci.yml
 | `registry.py` | `ModuleRegistry` (built-ins, entry-point plugins), `resolve_checks` | Day 3 |
 | `engine.py` | `Engine.run()`: resolve, plan, open source, run in order, build `RunReport` | Day 3 |
 | `modules/base.py` | `ValidationModule`, `ModuleParams`, `ExecutionContext` | Day 1 |
-| `modules/<name>.py` | Built-in modules: `schema`, `aggregation`, `freshness`, `custom_sql` | Day 4 |
+| `modules/<name>.py` | Built-in modules: `schema`, `aggregation`, `freshness`, `custom_sql` (Day 4), plus `row_count`, `not_null`, `uniqueness`, `accepted_values`, `value_range`, `string_length`, `pattern`, `referential_integrity`, `table_comparison`, `failing_rows` (0.2) | Day 4 / 0.2 |
 | `modules/_sql.py` | Shared SQL helpers (WHERE building, timestamp params, number/time conversion) | Day 4 |
 | `reporting/terminal.py` | Terminal summary, colors, verbosity | Day 5 |
 | `reporting/json_report.py` | JSON report (`schema_version` 1) | Day 5 |
 | `reporting/junit.py` | JUnit XML report | Day 5 |
 | `reporting/github.py` | GitHub annotations and step summary | Day 5 |
-| `cli.py` | `run`, `validate`, `list`, `modules` | Day 5 |
+| `cli.py` | `run`, `validate`, `list`, `show`, `modules`, `diff`, `schema`, `init` | Day 5+ |
+| `api.py` | `run_checks()` Python API | 0.2 |
+| `scaffold.py` | Starter config for `init` | 0.2 |
+| `config/env_file.py` | `.env` reader for `--env-file` | 0.2 |
+| `config/json_schema.py` | JSON Schema for editors, built from the registry | 0.2 |
+| `reporting/diff.py` | Status changes between two JSON reports | 0.2 |
 
 ## Contracts
 
