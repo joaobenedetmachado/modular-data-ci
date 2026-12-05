@@ -23,6 +23,7 @@ dependencies = [
     "pydantic>=2.9",
     "pyyaml>=6.0",
     "duckdb>=1.0",
+    "pytz",  # DuckDB needs it to return TIMESTAMPTZ values to Python
 ]
 
 [project.optional-dependencies]

@@ -149,3 +149,15 @@ def test_sqlalchemy_connect_args_reach_the_driver(tmp_path):
     )
     assert source.scalar("SELECT 1") == 1
     source.close()
+
+
+def test_duckdb_returns_timestamptz_values():
+    from datetime import timezone
+
+    import duckdb
+
+    from modular_data_ci.connections.duckdb_source import DuckDBSource
+
+    source = DuckDBSource.from_connection(duckdb.connect())
+    value = source.scalar("SELECT TIMESTAMPTZ '2026-03-10 08:00:00-03:00'")
+    assert value.astimezone(timezone.utc).hour == 11
