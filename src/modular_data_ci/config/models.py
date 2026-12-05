@@ -45,6 +45,8 @@ class DuckDBConnection(_StrictModel):
 class SQLAlchemyConnection(_StrictModel):
     type: Literal["sqlalchemy"]
     url: str = Field(min_length=1)
+    connect_args: dict[str, Any] = Field(default_factory=dict)
+    """Passed to the DBAPI driver, e.g. ``{options: "-c statement_timeout=30000"}``."""
 
 
 ConnectionConfig = Annotated[

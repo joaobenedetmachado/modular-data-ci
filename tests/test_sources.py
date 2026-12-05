@@ -136,3 +136,16 @@ def test_sqlalchemy_query_accepts_statements_without_rows(tmp_path):
     assert source.query("INSERT INTO t VALUES (1)") == []
     assert source.scalar("SELECT COUNT(*) FROM t") == 1
     source.close()
+
+
+def test_sqlalchemy_connect_args_reach_the_driver(tmp_path):
+    from modular_data_ci.config.models import SQLAlchemyConnection
+    from modular_data_ci.connections import open_source
+
+    source = open_source(
+        SQLAlchemyConnection(
+            type="sqlalchemy", url=f"sqlite:///{tmp_path / 'y.sqlite'}", connect_args={"timeout": 1}
+        )
+    )
+    assert source.scalar("SELECT 1") == 1
+    source.close()

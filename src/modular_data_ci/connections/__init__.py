@@ -24,7 +24,7 @@ def open_source(connection: ConnectionConfig) -> DataSource:
     if isinstance(connection, SQLAlchemyConnection):
         from modular_data_ci.connections.sqlalchemy_source import SQLAlchemySource
 
-        return SQLAlchemySource(connection.url)
+        return SQLAlchemySource(connection.url, connect_args=dict(connection.connect_args))
     raise TypeError(f"unsupported connection: {connection!r}")  # pragma: no cover
 
 

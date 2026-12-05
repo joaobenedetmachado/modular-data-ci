@@ -18,14 +18,14 @@ class SQLAlchemySource:
     transaction so a failing query does not poison the following ones.
     """
 
-    def __init__(self, url: str) -> None:
+    def __init__(self, url: str, *, connect_args: dict[str, Any] | None = None) -> None:
         if sa is None:
             raise DataSourceError(
                 "the 'sqlalchemy' connection type needs SQLAlchemy: "
                 "pip install 'modular-data-ci[sqlalchemy]'"
             )
         try:
-            self._engine = sa.create_engine(url)
+            self._engine = sa.create_engine(url, connect_args=connect_args or {})
             self._conn = self._engine.connect()
         except Exception as exc:
             safe_url = _redact(url)
