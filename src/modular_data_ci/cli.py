@@ -25,16 +25,20 @@ from modular_data_ci.config.json_schema import build_json_schema
 from modular_data_ci.engine import Engine
 from modular_data_ci.errors import ConfigError, ModularDataCIError
 from modular_data_ci.registry import ModuleRegistry, resolve_checks
-from modular_data_ci.reporting import render_json, render_terminal, write_json
-from modular_data_ci.reporting.diff import diff_statuses, load_statuses, render_diff
-from modular_data_ci.reporting.github import (
+from modular_data_ci.reporting import (
     append_step_summary,
+    diff_statuses,
     in_github_actions,
+    load_statuses,
     render_annotations,
+    render_diff,
+    render_json,
     render_markdown,
+    render_terminal,
+    use_color,
+    write_json,
+    write_junit,
 )
-from modular_data_ci.reporting.junit import write_junit
-from modular_data_ci.reporting.terminal import use_color
 from modular_data_ci.results import EXIT_CHECKS_FAILED, EXIT_OK, EXIT_USAGE_ERROR
 from modular_data_ci.scaffold import starter_config
 
