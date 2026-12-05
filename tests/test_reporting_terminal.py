@@ -72,3 +72,8 @@ def test_verbosity_levels():
     assert "v: 2" in one
     assert "v: 1" not in one
     assert "v: 1" in render_terminal(r, verbosity=2)
+
+
+def test_multiline_messages_are_indented():
+    text = render_terminal(report(result("a", CheckStatus.ERROR, message="line one\nline two")))
+    assert "ERR   a [custom_sql] - line one\n        line two\n" in text

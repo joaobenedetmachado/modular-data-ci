@@ -49,7 +49,9 @@ def _line(result: CheckResult, style: _Style) -> str:
     optional = style(" (optional)", _DIM) if not result.required else ""
     text = f"  {label}  {result.name} {style(f'[{result.module}]', _DIM)}{optional}"
     if result.message:
-        text += f" - {result.message}"
+        first, *rest = result.message.splitlines() or [""]
+        text += f" - {first}"
+        text += "".join(f"\n        {line}" for line in rest)
     return text
 
 
