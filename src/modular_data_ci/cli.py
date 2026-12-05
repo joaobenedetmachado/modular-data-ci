@@ -13,7 +13,7 @@ import difflib
 import json
 import os
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
 
 import yaml
@@ -175,18 +175,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command is None:
         parser.print_help()
         return EXIT_OK
-    handlers = {
-        "run": _run,
-        "validate": _validate,
-        "list": _list,
-        "modules": _modules,
-        "init": _init,
-        "show": _show,
-        "diff": _diff,
-        "schema": _schema,
-    }
     try:
-        return handlers[args.command](args)
+        return _command(args.command)(args)
     except ModularDataCIError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return EXIT_USAGE_ERROR
@@ -392,3 +382,18 @@ def find_config(explicit: Path | None, cwd: Path | None = None) -> Path:
         DEFAULT_CONFIG_NAMES[0],
         [f"file not found (also looked for {', '.join(DEFAULT_CONFIG_NAMES[1:])}; use --config)"],
     )
+
+
+def _command(name: str) -> Callable[[argparse.Namespace], int]:
+    """Handler for a sub-command, looked up at call time so tests can patch handlers."""
+    handlers: dict[str, Callable[[argparse.Namespace], int]] = {
+        "run": _run,
+        "validate": _validate,
+        "list": _list,
+        "modules": _modules,
+        "init": _init,
+        "show": _show,
+        "diff": _diff,
+        "schema": _schema,
+    }
+    return handlers[name]
