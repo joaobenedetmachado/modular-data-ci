@@ -17,7 +17,7 @@ modular-data-ci [--version] <command> [options]
 
 ## Finding the config
 
-Every command that reads a config accepts `-c/--config PATH` and `--env-file PATH` (repeatable). Variables from env files fill in `${VAR}` references; variables already set in the environment win, so CI secrets are never replaced by a committed file. Without it, the CLI uses `$MDCI_CONFIG`, then the first of `modular-data-ci.yml`, `modular-data-ci.yaml`, `.modular-data-ci.yml` in the current directory.
+Every command that reads a config accepts `-c`/`--config PATH` and `--env-file PATH` (repeatable). Variables from env files fill in `${VAR}` references; variables already set in the environment win, so CI secrets are never replaced by a committed file. Without it, the CLI uses `$MDCI_CONFIG`, then the first of `modular-data-ci.yml`, `modular-data-ci.yaml`, `.modular-data-ci.yml` in the current directory.
 
 ## `run`
 
@@ -33,8 +33,8 @@ Every command that reads a config accepts `-c/--config PATH` and `--env-file PAT
 | `--tag TAG` | Run only checks with this tag. Repeatable; a check needs any one of the tags |
 | `-x`, `--fail-fast` | Stop after the first required check that fails or errors; the rest are reported as `skipped` |
 | `--dry-run` | Validate and print which checks would run, without opening the data source |
-| `-v`, `-vv` | Print details of checks that did not succeed (`-vv`: of every check) |
-| `-q` | Print only failing and erroring checks, plus the totals |
+| `-v`/`--verbose`, `-vv` | Print details of checks that did not succeed (`-vv`: of every check) |
+| `-q`/`--quiet` | Print only failing and erroring checks, plus the totals |
 | `--color auto\|always\|never` | `auto` colors when stdout is a terminal, honours `NO_COLOR` and `FORCE_COLOR` |
 
 Checks left out with `--only`, `--skip`, `--module` or `--tag` do not appear in the report. Unknown names are an error (exit code 2).
