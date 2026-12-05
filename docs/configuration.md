@@ -31,7 +31,7 @@ Unknown keys are rejected everywhere, so typos fail loudly instead of being igno
 | Type | Keys |
 |---|---|
 | `duckdb` | `path` (default `:memory:`), `read_only` (default `false`), `files`, `setup` (see below). Relative paths are relative to the working directory. A missing file is an error (DuckDB would otherwise create an empty database) |
-| `sqlalchemy` | `url` (required). Needs `pip install modular-data-ci[sqlalchemy]` plus the database driver. Passwords are hidden in connection error messages |
+| `sqlalchemy` | `url` (required), `connect_args` (passed to the driver, e.g. a statement timeout). Needs `pip install modular-data-ci[sqlalchemy]` plus the database driver. Passwords are hidden in connection error messages |
 
 ```yaml
 connection:
