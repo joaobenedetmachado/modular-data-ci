@@ -223,6 +223,9 @@ def _run(args: argparse.Namespace) -> int:
         if args.markdown:
             args.markdown.parent.mkdir(parents=True, exist_ok=True)
             args.markdown.write_text(render_markdown(report), encoding="utf-8")
+        written = [path for path in (args.report, args.junit, args.markdown) if path]
+        if written and args.format == "text":
+            print(f"reports: {', '.join(str(path) for path in written)}")
     except OSError as exc:
         print(f"error: cannot write report: {exc}", file=sys.stderr)
         return EXIT_USAGE_ERROR

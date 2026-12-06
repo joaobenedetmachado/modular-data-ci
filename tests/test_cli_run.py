@@ -171,3 +171,9 @@ def test_markdown_report(project):
     text = (project / "out" / "summary.md").read_text()
     assert text.startswith("### Modular Data CI: passed")
     assert "| ✅ success | `rows` |" in text
+
+
+def test_report_paths_are_printed(project, capsys):
+    write_config(project / "modular-data-ci.yml", "== 5")
+    assert main(["run", "--report", "r.json", "--junit", "j.xml"]) == 0
+    assert "reports: r.json, j.xml" in capsys.readouterr().out
