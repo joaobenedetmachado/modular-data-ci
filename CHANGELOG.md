@@ -13,10 +13,14 @@ All notable changes to this project are documented here. The format follows [Kee
 - JSON Schema for editor completion.
 - Python API: `modular_data_ci.run_checks`.
 - Total run duration in the summary and the JSON report.
+- `include` to split checks across files; `connect_args` for SQLAlchemy connections.
+- `list --json`, `modules --json`; descriptions and tags in results and JUnit properties.
+- Action input `working-directory`.
 
 ### Fixed
 
 - SQLAlchemy sources failed on statements that return no rows.
+- DuckDB `TIMESTAMPTZ` columns raised an error because `pytz` was missing.
 
 ## [0.1.0] - 2026-11-23
 
