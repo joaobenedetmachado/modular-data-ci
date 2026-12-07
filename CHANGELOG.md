@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-06
+
 ### Added
 
 - Modules: `row_count`, `not_null`, `uniqueness`, `accepted_values`, `value_range`, `string_length`, `pattern`, `referential_integrity`, `table_comparison`, `failing_rows`.

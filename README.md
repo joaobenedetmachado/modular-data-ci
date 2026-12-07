@@ -11,7 +11,7 @@
 
 Configuration-driven data quality checks for CI. Define reusable checks in YAML, run them locally with a CLI, and run the exact same checks in GitHub Actions.
 
-> **Status:** v0.1.0, alpha. The configuration format may still change before 1.0; see [CHANGELOG.md](CHANGELOG.md).
+> **Status:** v0.2.0, alpha. The configuration format may still change before 1.0; see [CHANGELOG.md](CHANGELOG.md).
 
 ## Quickstart
 
