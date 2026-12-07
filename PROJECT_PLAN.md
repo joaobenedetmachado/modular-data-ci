@@ -106,6 +106,15 @@ The CLI and CI integration must use the same execution engine. The goal is focus
 
 **Deliverable:** functional, documented MVP ready for public use.
 
+## After v0.1.0
+
+- [x] Ten more modules: row_count, not_null, uniqueness, accepted_values, value_range, string_length, pattern, referential_integrity, table_comparison, failing_rows.
+- [x] Tags, defaults and includes for larger configurations.
+- [x] DuckDB views over CSV/Parquet files.
+- [x] CLI: init, show, diff, schema, dry run, fail fast, env files.
+- [x] Python API.
+- [ ] Airflow and Databricks integrations (see Future Possibilities).
+
 ## Definition of Done
 
 1. A developer can install the framework.
